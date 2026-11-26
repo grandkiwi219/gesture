@@ -61,8 +61,8 @@ export function contextMenuEvent(info: chrome.contextMenus.OnClickData, tab: chr
     }
 }
 
-export function contextMenuStartEvent() {
-    chrome.storage[consts.storage_area].get([storage_keys.sites]).then(r => {
+export async function contextMenuStartEvent() {
+    await chrome.storage[consts.storage_area].get([storage_keys.sites]).then(r => {
         setIgnore_this_site_set(r[storage_keys.sites]);
     });
 }

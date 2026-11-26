@@ -1,15 +1,21 @@
+import { documentUrlPatterns } from "service/contextMenu/context-menu-types";
+
 export function sendCsMsg(tabId: number, msg: ContentMessage) {
-    chrome.tabs.sendMessage(tabId, msg);
+    chrome.tabs.sendMessage(tabId, msg).catch(() => {});
 }
 
 export async function sendAllCsMsg(message: ContentMessage) {
-    await chrome.tabs.query({}).then(tabs => {
-        tabs.forEach(tab => {
-            if (tab.id)
-                chrome.tabs.sendMessage(tab.id, message);
-        });
+    const tabs = await chrome.tabs.query({
+        url: documentUrlPatterns,
+        discarded: false,
     });
-    await chrome.runtime.sendMessage(message);
+
+    await Promise.allSettled(
+        tabs.map(tab =>
+            tab.id ? chrome.tabs.sendMessage(tab.id, message).catch(() => {}) : null
+        )
+    );
+    await chrome.runtime.sendMessage(message).catch(() => {});
 }
 
 export function isUserScriptsAvailable() {

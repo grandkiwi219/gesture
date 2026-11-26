@@ -4,7 +4,7 @@ import { backgroundCommand } from "./bg-cmd/command-events";
 import { backgroundMessageScript } from "./msg/message-script-events.js";
 import { contextMenuEvent, contextMenuStartEvent } from "./contextMenu/context-menu-event.js";
 import { createContextMenu } from "./contextMenu/context-menu-create.js";
-import { decideIgnore_this_site_title, setIgnore_this_site_set } from "./contextMenu/context-menu-supports.js";
+import { decideIgnore_this_site_title, isPositiveUrl, setIgnore_this_site_set } from "./contextMenu/context-menu-supports.js";
 import { storage_keys, storage_area } from "src/main/consts.js";
 import { loadCommand, loadSites, loadStorageChanged } from "./cmd/index.js";
 
@@ -23,11 +23,10 @@ chrome.runtime.onInstalled.addListener(async d => {
         default: break;
     }
 
-
     // context-menu
-    createContextMenu();
+    await createContextMenu();
 
-    contextMenuStartEvent();
+    await contextMenuStartEvent();
     chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
         if (tabs[0]) {
             decideIgnore_this_site_title(tabs[0].url);
@@ -38,7 +37,7 @@ chrome.runtime.onInstalled.addListener(async d => {
 chrome.runtime.onStartup.addListener(async () => {
 
     // context-menu
-    contextMenuStartEvent();
+    await contextMenuStartEvent();
     chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
         if (tabs[0]) {
             decideIgnore_this_site_title(tabs[0].url);
@@ -64,7 +63,7 @@ chrome.tabs.onActivated.addListener(activeInfo => {
 });
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete') {
+    if (changeInfo.status === 'complete' && tab.url && isPositiveUrl(tab.url)) {
         // context-menu
         chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
             if (tabs[0] && tabs[0].id == tabId) {
