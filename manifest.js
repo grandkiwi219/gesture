@@ -31,6 +31,9 @@ export default {
     },
     content_scripts: [
         {
+            all_frames: true,
+            match_about_blank: true,
+            match_origin_as_fallback: true,
             matches: ["<all_urls>"],
             css: [
                 "css/main.css"

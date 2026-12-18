@@ -17,6 +17,10 @@ export function backgroundMessageScript(msg: BgMsg, sender: chrome.runtime.Messa
             case messages.custom_script:
                 customScriptState(msg, sender, response);
                 return;
+
+            case messages.execute_content_script: 
+
+                return;
     
             default: return;
         }
@@ -148,4 +152,3 @@ ${msg.data}
         default: return;
     }
 }
-

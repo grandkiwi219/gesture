@@ -1,6 +1,6 @@
 import { variable } from "src/main/variable";
-import { pipe_cm_event, pipe_cm_msg_event, pipe_event, pipe_msg_event } from "./event";
-import consts from "src/main/consts";
+import { pipe_cm_event, pipe_cm_msg_event, pipe_connection_failure, pipe_connection_success, pipe_connection_verification, pipe_event, pipe_msg_event } from "./event";
+import consts, { exe_cleanup_event, exe_event } from "src/main/consts";
 import { measureDistanceSq } from "src/main/utils/decider";
 import { startDrawing } from "src/main/drawing";
 import { exitReset } from "src/main/process";
@@ -9,12 +9,15 @@ import { sendAcknowledgeContextMenu, sendIgnoreContextMenu, sendToTopACM, sendTo
 import { getMsg, postMsg } from "src/main/utils/utils";
 import logger from "src/main/utils/logger";
 import { options } from "src/main/enum";
+import { findWTIE, verifyWTIE } from "src/main/event/pipeMessage";
 
 void function main() {
 
     let cached_WTIE: WindowTopIndependentElement | undefined = undefined;
 
-    window.addEventListener('message', (event: MessageEvent) => {
+    let verification_pipe = false;
+
+    const messageProcessing = (event: MessageEvent) => {
         
         const data = getMsg(event.data);
 
@@ -22,28 +25,17 @@ void function main() {
 
         switch (data.credit) {
             case pipe_msg_event: {
-                let WTIE: WindowTopIndependentElement | undefined = cached_WTIE?.contentWindow === event.source
-                    ? cached_WTIE
-                    : undefined;
+                let WTIE: WindowTopIndependentElement | undefined = verifyWTIE(event);
 
-                findWTIE: 
                 if (!WTIE) {
-                    for (const el of document.getElementsByTagName('iframe')) {
-                        if (el.contentWindow === event.source) {
-                            WTIE = cached_WTIE = el;
-                            break findWTIE;
-                        }
+                    let foundWTIE = findWTIE(event);
+    
+                    cached_WTIE = foundWTIE;
+    
+                    if (foundWTIE) {
+                        WTIE = foundWTIE;
                     }
-
-                    for (const el of document.getElementsByTagName('frame')) {
-                        if (el.contentWindow === event.source) {
-                            WTIE = cached_WTIE = el;
-                            break findWTIE;
-                        }
-                    }
-
-                    cached_WTIE = undefined;
-                    return;
+                    else return;
                 }
 
                 const clientRect = WTIE.getBoundingClientRect();
@@ -80,9 +72,30 @@ void function main() {
                 }
             }
 
+            case pipe_connection_failure: {
+                if (verification_pipe === true) return;
+
+                window.removeEventListener('message', messageProcessing);
+                window.dispatchEvent(new CustomEvent(exe_event));
+                return;
+            }
+
+            case pipe_connection_success: {
+                window.dispatchEvent(new CustomEvent(exe_cleanup_event));
+                verification_pipe = true;
+                return;
+            }
+
             default: return;
         }
+    };
+    window.addEventListener('message', messageProcessing);
+
+    postMsg(window.top, { // if this pipe is shadow's child or etc.'s child, this pipe receive 'pipe_connection_failure' 
+        credit: pipe_connection_verification
     });
+
+
 
     const reset_options: ExitReset = {
         execution: sendToTopACM

@@ -73,10 +73,10 @@ export async function sendBgMsg(msg: BgMsg) {
 }
 
 export const postMsg = isFirefox
-? function(target: Window | null, message: any) {
+? function(target: Window | null, message: PipeMsgEvent) {
     target?.postMessage(JSON.stringify(message), '*');
 }
-: function(target: Window | null, message: any) {
+: function(target: Window | null, message: PipeMsgEvent) {
     target?.postMessage(message, '*');
 }
 

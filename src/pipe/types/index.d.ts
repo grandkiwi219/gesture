@@ -6,8 +6,14 @@ interface PipeCustomEvent {
     clientY: number;
 }
 
-interface PipeMsgEvent {
-    credit: string;
-    event: string;
-    detail?: PipeCustomEvent;
-}
+type PipeMsgEvent = (
+    {
+        credit: string;
+    }
+    | {
+        credit: string;
+        event: string;
+        detail?: PipeCustomEvent;
+    } 
+) & Record<string, any>;
+

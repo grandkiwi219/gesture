@@ -3,6 +3,9 @@ import packages from "../../package.json" with { type: 'json' };
 
 export const initial: string = packages.name;
 
+export const exe_event: string = `${initial}Execute`;
+export const exe_cleanup_event: string = `${initial}ExecuteCleanUp`;
+
 export const storage_area: chrome.storage.AreaName = 'local';
 
 export const storage_keys = {
