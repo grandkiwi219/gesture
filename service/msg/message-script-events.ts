@@ -18,10 +18,6 @@ export function backgroundMessageScript(msg: BgMsg, sender: chrome.runtime.Messa
                 customScriptState(msg, sender, response);
                 return;
 
-            case messages.execute_content_script: 
-
-                return;
-    
             default: return;
         }
     } catch (error) {
