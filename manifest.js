@@ -8,7 +8,7 @@ dotenv.config();
 const service_worker = "service/background.js";
 
 const chrome_obj = {
-    minimum_chrome_version: "88"
+    minimum_chrome_version: "122"
 }
 
 const firefox_obj = {}
@@ -26,7 +26,7 @@ export default {
     browser_specific_settings: {
         gecko: {
             id: `{${process.env.GECKO_ID}}`,
-            strict_min_version: "109"
+            strict_min_version: "127"
         }
     },
     content_scripts: [

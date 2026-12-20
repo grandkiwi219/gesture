@@ -20,12 +20,12 @@ void function main() {
         exe();
         window.removeEventListener(exe_cleanup_event, success);
     }
-    window.addEventListener(exe_event, failure,{ once: true });
+    window.addEventListener(exe_event, failure, { once: true });
 
     function success() {
         window.removeEventListener(exe_event, failure);
     }
-    window.addEventListener(exe_cleanup_event, success,{ once: true });
+    window.addEventListener(exe_cleanup_event, success, { once: true });
 
 
     function exe() {
