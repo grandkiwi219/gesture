@@ -20,9 +20,24 @@ export const pageSetting: Setting = {
 
 const PSState = createContext<any[]>([]);
 
+let cached_siteState: any[] = [];
+
+function siteStateComparator(siteState: any[] = [], setState: React.Dispatch<React.SetStateAction<any[]>>) {
+
+    const new_siteState_set = new Set(siteState);
+
+    if (
+        new Set(cached_siteState).symmetricDifference(new_siteState_set)
+        .size !== 0
+    ) {
+        cached_siteState = [...new_siteState_set];
+        setState(() => [...new_siteState_set]);
+    }
+}
+
 function PSContext({ children }: Props) {
 
-    const [sitesState, setSitesState] = useState<any[]>([]);
+    const [sitesState, setSitesState] = useState<any[]>(cached_siteState);
 
     useEffect(() => {
         function siteLoadedEvent(e: any) {
@@ -30,7 +45,7 @@ function PSContext({ children }: Props) {
 
             if (!detail) return;
 
-            setSitesState(() => detail);
+            siteStateComparator(detail, setSitesState);
         }
 
         window.addEventListener(std.event.site_loaded, siteLoadedEvent);
@@ -38,7 +53,7 @@ function PSContext({ children }: Props) {
         chrome.storage[storage_area].get(storage_keys.sites).then(re => {
             const result = re[storage_keys.sites];
             if (Array.isArray(result)) {
-                setSitesState(() => [...new Set(result)]);
+                siteStateComparator(result, setSitesState);
             }
             else {
                 chrome.storage[storage_area].remove(storage_keys.sites);
