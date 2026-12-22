@@ -1,5 +1,5 @@
 import { variable } from "src/main/variable";
-import { excludePaper, findScrollable } from "./supports";
+import { decideScrollableEl, excludePaper, findScrollable } from "./supports";
 import { messages } from "service/msg/message-types";
 import { sendBgMsg } from "../utils/utils";
 
@@ -29,14 +29,25 @@ export const scripts = {
         key: 'go_to_up',
         description: '맨 위로',
         script: function() {
-            const targets = document.elementsFromPoint(variable.initial_pos.x, variable.initial_pos.y);
-
-            const target = targets.find(excludePaper) ?? null;
-
-            let scrollable_el = findScrollable(target);
+            
+            let scrollable_el = decideScrollableEl();
 
             scrollable_el.scroll({
                 top: 0,
+                behavior: 'instant'
+            });
+        }
+    },
+
+    go_to_up_120: {
+        key: 'go_to_up_120',
+        description: '살짝 위로',
+        script: function() {
+
+            let scrollable_el = decideScrollableEl();
+
+            scrollable_el.scrollBy({
+                top: -120,
                 behavior: 'instant'
             });
         }
@@ -46,14 +57,25 @@ export const scripts = {
         key: 'go_to_down',
         description: '맨 아래로',
         script: function() {
-            const targets = document.elementsFromPoint(variable.initial_pos.x, variable.initial_pos.y);
-
-            const target = targets.find(excludePaper) ?? null;
-
-            let scrollable_el = findScrollable(target);
+            
+            let scrollable_el = decideScrollableEl();
 
             scrollable_el.scroll({
                 top: scrollable_el.scrollHeight,
+                behavior: 'instant'
+            });
+        }
+    },
+
+    go_to_down_120: {
+        key: 'go_to_down_120',
+        description: '살짝 아래로',
+        script: function() {
+            
+            let scrollable_el = decideScrollableEl();
+
+            scrollable_el.scrollBy({
+                top: 120,
                 behavior: 'instant'
             });
         }
@@ -63,14 +85,25 @@ export const scripts = {
         key: 'go_to_left',
         description: '맨 왼쪽으로',
         script: function() {
-            const targets = document.elementsFromPoint(variable.initial_pos.x, variable.initial_pos.y);
 
-            const target = targets.find(excludePaper) ?? null;
-
-            let scrollable_el = findScrollable(target, 'x');
+            let scrollable_el = decideScrollableEl('x');
 
             scrollable_el.scroll({
                 left: 0,
+                behavior: 'instant'
+            });
+        }
+    },
+
+    go_to_left_120: {
+        key: 'go_to_left_120',
+        description: '살짝 왼쪽으로',
+        script: function() {
+
+            let scrollable_el = decideScrollableEl('x');
+
+            scrollable_el.scroll({
+                left: -120,
                 behavior: 'instant'
             });
         }
@@ -80,14 +113,25 @@ export const scripts = {
         key: 'go_to_right',
         description: '맨 오른쪽으로',
         script: function() {
-            const targets = document.elementsFromPoint(variable.initial_pos.x, variable.initial_pos.y);
-
-            const target = targets.find(excludePaper) ?? null;
-
-            let scrollable_el = findScrollable(target, 'x');
+            
+            let scrollable_el = decideScrollableEl('x');
 
             scrollable_el.scroll({
                 left: scrollable_el.scrollWidth,
+                behavior: 'instant'
+            });
+        }
+    },
+
+    go_to_right_120: {
+        key: 'go_to_right_120',
+        description: '살짝 오른쪽으로',
+        script: function() {
+
+            let scrollable_el = decideScrollableEl('x');
+
+            scrollable_el.scroll({
+                left: 120,
                 behavior: 'instant'
             });
         }

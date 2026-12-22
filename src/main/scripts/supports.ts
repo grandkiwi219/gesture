@@ -39,3 +39,12 @@ export function excludePaper(el: Element) {
     return el !== paper
         && (paper?!paper?.contains(el):true)
 }
+
+export function decideScrollableEl(coord?: 'x' | 'y') {
+
+    const targets = document.elementsFromPoint(variable.initial_pos.x, variable.initial_pos.y);
+
+    const target = targets.find(excludePaper) ?? null;
+
+    return findScrollable(target, coord);
+}

@@ -245,7 +245,7 @@ export function GDirs() {
     );
 }
 
-const GS_desc_msg = '제스처에 대한 설명을 작성하셔야 합니다.';
+export const GS_desc_msg = '제스처에 대한 설명을 작성하셔야 합니다.';
 
 export function GSetups() {
 

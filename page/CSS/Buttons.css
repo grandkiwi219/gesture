@@ -1,12 +1,13 @@
 :root {
     --button-border-radius: 8px;
+    --button-padding: 8px;
 }
 
 button, nav#menu > a {
     width: fit-content;
     height: fit-content;
     margin: 0;
-    padding: 8px;
+    padding: var(--button-padding);
     border: none;
     border-radius: var(--button-border-radius);
     color: var(--color);

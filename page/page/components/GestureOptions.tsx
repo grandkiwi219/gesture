@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { svg, stagger, animate, createScope, Scope } from 'animejs';
 
 import '../CSS/GestureOptions.css' with { type: 'css' };
@@ -16,6 +16,7 @@ import { direction } from "src/main/direction";
 import { MdAddCircleOutline } from "react-icons/md";
 import { MdPlaylistRemove } from "react-icons/md";
 import { options } from "src/main/enum";
+import { SettingSetter } from "page/components/Setting";
 
 
 const type: { [key in GestureType]: string } = {
@@ -53,7 +54,6 @@ function GODesc({ command, dirs }: { command: Gesture, dirs: direction[] }) {
     const scroll_dirs_width = 160;
 
     const scroll_dirs = useRef<HTMLDivElement>(null);
-    const scroll_dirs_wrap = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (!scroll_dirs.current) return;
@@ -104,14 +104,7 @@ function GODesc({ command, dirs }: { command: Gesture, dirs: direction[] }) {
             flexDirection: 'column'
         }}>
 
-            <div style={{
-                width: `${scroll_dirs_width}px`,
-                paddingTop: '3px',
-                fontSize: 15,
-                textOverflow: 'ellipsis',
-                whiteSpace: 'wrap',
-                overflow: 'hidden'
-            }}>
+            <div className="option-desc">
                 {command?.description}
             </div>
 
@@ -121,16 +114,8 @@ function GODesc({ command, dirs }: { command: Gesture, dirs: direction[] }) {
                 유형: {type[(command?.type || 'custom_script')]}
             </div>
 
-            <div ref={scroll_dirs} className="option-dirs" style={{
-                width: `${scroll_dirs_width}px`
-            }}>
-                <div ref={scroll_dirs_wrap} style={{
-                    whiteSpace: 'nowrap',
-                    display: 'flex',
-                    gap: '5px',
-                }}>
-                    <GODirs dirs={dirs} />
-                </div>
+            <div ref={scroll_dirs} className="option-dirs">
+                <GODirs dirs={dirs} />
             </div>
 
         </div>
@@ -142,6 +127,10 @@ function GOption({ key, cmd_key, command, dirs }: { key: string, cmd_key: string
     const svgData = useRef<SVGSVGElement>(null);
     const root = useRef<HTMLDivElement>(null);
     const scope = useRef<Scope>(null);
+
+    const setSetting = useContext(SettingSetter);
+
+    const removeBtn = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (!svgData.current) return;
@@ -175,7 +164,7 @@ function GOption({ key, cmd_key, command, dirs }: { key: string, cmd_key: string
     });
     
     return (
-        <div className="option" key={key} ref={root}
+        <div className="option for-script" key={key} ref={root}
             onMouseEnter={() => {
                 if (!scope.current) return;
                 
@@ -185,6 +174,22 @@ function GOption({ key, cmd_key, command, dirs }: { key: string, cmd_key: string
                 if (!scope.current) return;
 
                 scope.current.methods.stop();
+            }}
+            onClick={event => {
+                if (event.target === removeBtn.current || removeBtn.current!.contains(event.target as Node)) return;
+
+                const decided_script = command.type === 'custom_script'
+                    ? { custom_script: command.script }
+                    : { script: command.script };
+
+                setSetting({ 
+                    mode: "edit", 
+                    key: cmd_key, 
+                    description: command.description, 
+                    gesturePainting: command.gesturePainting,
+                    type: command.type,
+                    ...decided_script
+                });
             }}
         >
 
@@ -211,12 +216,8 @@ function GOption({ key, cmd_key, command, dirs }: { key: string, cmd_key: string
             <GODesc command={command} dirs={dirs} />
 
             <button
-                style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    color: 'gray'
-                }}
+                ref={removeBtn}
+                className="option-remove-btn"
                 onClick={async () => {
                     try {
                         const legacy_data = await chrome.storage[storage_area].get([storage_keys.store]);
@@ -237,7 +238,7 @@ function GOption({ key, cmd_key, command, dirs }: { key: string, cmd_key: string
                     }
                 }}
             >
-                <MdPlaylistRemove size={std.size.icon}/>
+                <MdPlaylistRemove/>
             </button>
         </div>
     );

@@ -3,6 +3,9 @@
     --option-padding: 12px;
 
     --option-svg-size: calc(var(--option-min-height) - (var(--option-padding) * 2) - var(--paper-item-border-size));
+
+    --option-remove-btn-icon-size: 20px;
+    --option-remove-btn-size: calc(var(--button-padding) * 2 + var(--option-remove-btn-icon-size));
 }
 
 .option {
@@ -21,11 +24,23 @@
 
     display: flex;
     flex-flow: row wrap;
+
     gap: 10px;
 
     position: relative;
 
     overflow: hidden;
+}
+
+.option.for-script {
+    display: grid;
+    grid-template-columns: var(--option-svg-size) auto;
+
+    cursor: pointer;
+}
+
+.option.for-script:active {
+    opacity: 0.75;
 }
 
 button.option:active {
@@ -69,14 +84,22 @@ button.option:active {
     filter: drop-shadow(0px 0px 1px #c7c7c7);
 }
 
-.option-dirs {
-    overflow: hidden;
-    overflow-x: auto;
+.option-desc {
+    width: calc(100% - var(--option-remove-btn-size)); /* firefox 에선 동작하지 않을 것 */
+    padding-top: '3px';
+    font-size: 15px;
+    text-overflow: 'ellipsis';
+    white-space: 'wrap';
+    overflow: 'hidden';
+}
 
-    scrollbar-width: none;
+.option-dirs {
+
+    overflow: hidden;
 
     display: flex;
-    flex-direction: row;
+    /* flex-direction: row; */
+    flex-wrap: wrap;
     gap: 5px;
 }
 
@@ -87,4 +110,16 @@ button.option:active {
 .option-dirs .dir {
     padding: 6px;
     padding-bottom: calc(6px - var(--paper-item-border-size));
+}
+
+.option-remove-btn {
+    position: absolute;
+    top: 10px; 
+    right: 10px;
+    color: gray;
+}
+
+.option-remove-btn > svg {
+    width: 20px;
+    height: 20px;
 }

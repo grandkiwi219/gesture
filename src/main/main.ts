@@ -34,7 +34,7 @@ void function main() {
     
         variable.mouseMove = mouseMove;
     
-        setOptions(); // browser start err
+        setOptions();
     
         const removeEvent = mainRemoveEvent(() => {
             window.removeEventListener('mousedown', mouseDown, true);
