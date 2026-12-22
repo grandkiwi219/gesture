@@ -23,4 +23,10 @@ interface ConsoleErrorData {
     error: any;
 }
 
-type ContentMessage = SitesMessage | OptionsMessage | CommandsMessage | ConsoleError | null;
+interface DeleteCodeData {
+    credit: 'delete-codes';
+    data: string[];
+}
+
+
+type ContentMessage = SitesMessage | OptionsMessage | CommandsMessage | ConsoleError | DeleteCodeData | null;

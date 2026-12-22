@@ -102,14 +102,7 @@ function customScriptState(msg: BgMsg, sender: chrome.runtime.MessageSender, res
             if (!sender.tab?.id) return console.error('커스텀 스크립트를 실행할 탭 위치를 찾지 못하였습니다.');
 
             if (isUserScriptsAvailable()) {
-                const js_code =
-`
-!function() {
-
-${msg.data}
-
-}();
-`;
+                const js_code = `!function() {${msg.data.script}}();`;
 
                 try {
                     chrome.userScripts.execute({
@@ -118,6 +111,11 @@ ${msg.data}
                         world: 'MAIN',
                     });
                 } catch (error) {
+                    sendCsMsg(sender.tab.id, {
+                        credit: 'delete-codes',
+                        data: msg.data.script as string[]
+                    });
+
                     console.error('커스텀 스크립트를 실행하는 도중에 오류가 발생하였습니다:', error);
                     sendCsMsg(sender.tab.id, {
                         credit: 'console-error',
@@ -129,6 +127,11 @@ ${msg.data}
                 }
             }
             else {
+                sendCsMsg(sender.tab.id, {
+                    credit: 'delete-codes',
+                    data: msg.data.script as string[]
+                });
+
                 const error_msg = isChromium
                 ? (is138orMore ? '사용자 스크립트 허용이 필요합니다.' : (is135orMore ? '개발자 모드를 요구합니다.' : '버전이 135 버전 미만이므로 사용이 불가능합니다.'))
                 : '크로미윰 기반 브라우저가 아닙니다.'

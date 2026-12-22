@@ -6,6 +6,7 @@ import { backgroundMessage } from "./event/backgroundMessage";
 import { isChromium } from "src/isBrowser";
 import { is135orMore } from "src/isVersion";
 import { exe_cleanup_event, exe_event } from "./consts";
+import { script_msg_event } from "src/repeater/msg/message-type";
 
 
 void function main() {
@@ -30,7 +31,12 @@ void function main() {
 
     function exe() {
 
-        if (!isChromium || !is135orMore) scriptInjection(document.documentElement, 'src/repeater.js');
+        let Chromium135up = true;
+
+        if (!isChromium || !is135orMore) {
+            scriptInjection(document.documentElement, 'src/repeater.js');
+            Chromium135up = false;
+        }
     
         variable.mouseMove = mouseMove;
     
@@ -40,7 +46,7 @@ void function main() {
             window.removeEventListener('mousedown', mouseDown, true);
             window.removeEventListener('mouseup', mouseUp, true);
             window.removeEventListener('message', pipeMessage, true);
-            // window.removeEventListener(script_msg_event, scriptMessage);
+            Chromium135up && window.removeEventListener(script_msg_event, scriptMessage);
         });
     
         const addEvent = mainAddEvent(() => {
@@ -51,7 +57,7 @@ void function main() {
     
             window.addEventListener('message', pipeMessage, true);
     
-            // window.addEventListener(script_msg_event, scriptMessage);
+            Chromium135up && window.addEventListener(script_msg_event, scriptMessage);
     
             setCommand(removeEvent);
         });

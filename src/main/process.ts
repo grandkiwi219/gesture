@@ -6,12 +6,13 @@ import { stopDrawing } from "./drawing";
 import { mouseMove } from "./event";
 import { storage_keys, storage_area } from "./consts";
 import { options } from "./enum";
-import { credits, repeater_msg_event } from "src/repeater/msg/message-type";
+import { credits, repeater_msg_event, script_msg_event } from "src/repeater/msg/message-type";
 import { encodeMap, merge, sendBgMsg } from "./utils/utils";
 import utils from "page/utils/utils";
 import { messages } from "service/msg/message-types";
 import { isChromium } from "src/isBrowser";
 import { is135orMore } from "src/isVersion";
+import { generateCode } from "./utils/internalScriptValidation";
 
 export function mainAddEvent(addEvent: Function): (() => void) {
     return function() {
@@ -137,10 +138,15 @@ function gestureScript(script_key: string) {
 
 function gestureCustomScript(custom_script: string) {
     if (isChromium && is135orMore) {
+        const [script, codes] = subBuiltInScript(custom_script);
+
         sendBgMsg({
             type: messages.custom_script,
             state: 'MAIN',
-            data: custom_script
+            data: {
+                script,
+                codes
+            }
         });
     }
     else {
@@ -152,4 +158,25 @@ function gestureCustomScript(custom_script: string) {
 
         window.dispatchEvent(new CustomEvent(repeater_msg_event, { detail: JSON.stringify(message) }));
     }
+}
+
+function subBuiltInScript(script: string) {
+    const codes: string[] = [];
+
+    const sub_script = script.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_, script_key) => {
+
+        const code = generateCode(script_key);
+
+        codes.push(code);
+
+        const detail = JSON.stringify({
+            credit: credits.script_message,
+            script: script_key,
+            code,
+        });
+
+        return `;window.dispatchEvent(new CustomEvent('${script_msg_event}', { detail: ${detail} }));`;
+    });
+
+    return [sub_script, codes];
 }

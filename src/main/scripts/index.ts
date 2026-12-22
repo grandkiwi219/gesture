@@ -1,5 +1,4 @@
-import { variable } from "src/main/variable";
-import { decideScrollableEl, excludePaper, findScrollable } from "./supports";
+import { decideScrollableEl } from "./supports";
 import { messages } from "service/msg/message-types";
 import { sendBgMsg } from "../utils/utils";
 
@@ -29,10 +28,8 @@ export const scripts = {
         key: 'go_to_up',
         description: '맨 위로',
         script: function() {
-            
-            let scrollable_el = decideScrollableEl();
 
-            scrollable_el.scroll({
+            decideScrollableEl().scroll({
                 top: 0,
                 behavior: 'instant'
             });
@@ -44,9 +41,7 @@ export const scripts = {
         description: '살짝 위로',
         script: function() {
 
-            let scrollable_el = decideScrollableEl();
-
-            scrollable_el.scrollBy({
+            decideScrollableEl().scrollBy({
                 top: -120,
                 behavior: 'instant'
             });
@@ -72,9 +67,7 @@ export const scripts = {
         description: '살짝 아래로',
         script: function() {
             
-            let scrollable_el = decideScrollableEl();
-
-            scrollable_el.scrollBy({
+            decideScrollableEl().scrollBy({
                 top: 120,
                 behavior: 'instant'
             });
@@ -86,9 +79,7 @@ export const scripts = {
         description: '맨 왼쪽으로',
         script: function() {
 
-            let scrollable_el = decideScrollableEl('x');
-
-            scrollable_el.scroll({
+            decideScrollableEl().scroll({
                 left: 0,
                 behavior: 'instant'
             });
@@ -100,9 +91,7 @@ export const scripts = {
         description: '살짝 왼쪽으로',
         script: function() {
 
-            let scrollable_el = decideScrollableEl('x');
-
-            scrollable_el.scroll({
+            decideScrollableEl().scroll({
                 left: -120,
                 behavior: 'instant'
             });
@@ -128,9 +117,7 @@ export const scripts = {
         description: '살짝 오른쪽으로',
         script: function() {
 
-            let scrollable_el = decideScrollableEl('x');
-
-            scrollable_el.scroll({
+            decideScrollableEl().scroll({
                 left: 120,
                 behavior: 'instant'
             });

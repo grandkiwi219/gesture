@@ -97,8 +97,6 @@ const SettingDescWindowStyle = memo(function() {
                 minWidth: '300px',
                 width: '80%',
 
-                // maxHeight: '150px',
-                // minHeight: '150px',
                 height: '150px',
 
                 backgroundColor: 'var(--background-color)',
@@ -149,14 +147,11 @@ function SettingWindow({ setState }: { setState: (value: React.SetStateAction<bo
 
             if (e.key == 'Escape') {
                 setState(false);
-                e.preventDefault();
                 e.stopPropagation();
             }
         }
 
         window.addEventListener('keydown', escapeSettingDescWindow, true);
-
-        // document.documentElement.classList.add('fix');
 
         void async function () {
             await utils.setDelay(0);

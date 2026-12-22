@@ -20,24 +20,24 @@ export const pageSetting: Setting = {
 
 const PSState = createContext<any[]>([]);
 
-let cached_siteState: any[] = [];
+let cached_siteState: Set<any> = new Set();
 
 function siteStateComparator(siteState: any[] = [], setState: React.Dispatch<React.SetStateAction<any[]>>) {
 
     const new_siteState_set = new Set(siteState);
 
     if (
-        new Set(cached_siteState).symmetricDifference(new_siteState_set)
+        cached_siteState.symmetricDifference(new_siteState_set)
         .size !== 0
     ) {
-        cached_siteState = [...new_siteState_set];
+        cached_siteState = new_siteState_set;
         setState(() => [...new_siteState_set]);
     }
 }
 
 function PSContext({ children }: Props) {
 
-    const [sitesState, setSitesState] = useState<any[]>(cached_siteState);
+    const [sitesState, setSitesState] = useState<any[]>([...cached_siteState]);
 
     useEffect(() => {
         function siteLoadedEvent(e: any) {
