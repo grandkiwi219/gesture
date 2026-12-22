@@ -165,7 +165,6 @@ function SettingWindow({ setState }: { setState: (value: React.SetStateAction<bo
 
         return () => {
             window.removeEventListener('keydown', escapeSettingDescWindow, true);
-            document.documentElement.classList.remove('fix');
         }
     }, []);
 
