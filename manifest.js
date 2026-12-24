@@ -26,7 +26,10 @@ export default {
     browser_specific_settings: {
         gecko: {
             id: `{${process.env.GECKO_ID}}`,
-            strict_min_version: "127"
+            strict_min_version: "127.0",
+            data_collection_permissions: {
+                required: ["none"]
+            }
         }
     },
     content_scripts: [
